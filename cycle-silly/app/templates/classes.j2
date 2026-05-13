@@ -1,0 +1,166 @@
+{% extends "main.j2" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Classes</h1>
+    <p class="muted">Scheduled cycling sessions, each at one location with one trainer.</p>
+</div>
+
+<section class="card">
+    <h2>All classes</h2>
+    {% if classes %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Class</th>
+                    <th>Trainer</th>
+                    <th>Location</th>
+                    <th class="actions-col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in classes %}
+                    <tr>
+                        <td>{{ c.class_id }}</td>
+                        <td>{{ c.class_name }}</td>
+                        <td>{{ c.trainer_name }}</td>
+                        <td>{{ c.city }}, {{ c.state }}</td>
+                        <td>
+                            <form method="POST" action="/delete-class"
+                                  onsubmit="return confirm('Delete {{ c.class_name }}?');">
+                                <input type="hidden" name="class_id" value="{{ c.class_id }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No classes yet. Add one below.</p>
+    {% endif %}
+</section>
+
+<div class="form-grid">
+    <section class="card">
+        <h2>Add a class</h2>
+        <form class="form" method="POST" action="/create-class">
+            <div class="form-row">
+                <label for="create-name">Class name</label>
+                <input type="text" name="class_name" id="create-name" required>
+            </div>
+            <div class="form-row">
+                <label for="create-location">Location</label>
+                <select name="location_id" id="create-location" required
+                        onchange="loadTrainers(this.value, 'create-trainer')">
+                    <option value="" disabled selected>Select a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.location_id }}">{{ location.city }}, {{ location.state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="create-trainer">Trainer</label>
+                <select name="trainer_id" id="create-trainer" required disabled>
+                    <option value="" disabled selected>Select a location first</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Class</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Update a class</h2>
+        <form class="form" method="POST" action="/update-class">
+            <div class="form-row">
+                <label for="update-class">Class to update</label>
+                <select name="class_id" id="update-class" required>
+                    <option value="" disabled selected>Select a class</option>
+                    {% for c in classes %}
+                        <option value="{{ c.class_id }}"
+                                data-name="{{ c.class_name }}"
+                                data-location="{{ c.location_id }}"
+                                data-trainer="{{ c.trainer_id }}">
+                            {{ c.class_name }} &middot; {{ c.city }}, {{ c.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-name">Class name</label>
+                <input type="text" name="class_name" id="update-name" required>
+            </div>
+            <div class="form-row">
+                <label for="update-location">Location</label>
+                <select name="location_id" id="update-location" required
+                        onchange="loadTrainers(this.value, 'update-trainer')">
+                    <option value="" disabled selected>Select a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.location_id }}">{{ location.city }}, {{ location.state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-trainer">Trainer</label>
+                <select name="trainer_id" id="update-trainer" required disabled>
+                    <option value="" disabled selected>Select a location first</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Class</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    // Fetch trainers for the selected location from the API.
+    async function loadTrainers(locationId, selectId, preselectId) {
+        const select = document.getElementById(selectId);
+        select.disabled = true;
+        select.innerHTML = '<option value="" disabled selected>Loading…</option>';
+
+        if (!locationId) return;
+
+        const response = await fetch(`/api/trainers/${locationId}`);
+        const data = await response.json();
+
+        select.innerHTML = '';
+        if (data.trainers.length === 0) {
+            select.innerHTML = '<option value="" disabled selected>No trainers at this location</option>';
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.disabled = true;
+        placeholder.selected = !preselectId;
+        placeholder.textContent = 'Select a trainer';
+        select.appendChild(placeholder);
+
+        for (const t of data.trainers) {
+            const opt = document.createElement('option');
+            opt.value = t.trainer_id;
+            opt.textContent = `${t.first_name} ${t.last_name}`;
+            if (String(t.trainer_id) === String(preselectId)) {
+                opt.selected = true;
+            }
+            select.appendChild(opt);
+        }
+        select.disabled = false;
+    }
+
+    // When a class is picked for update, prefill all fields and the trainer dropdown.
+    document.getElementById('update-class').addEventListener('change', async function () {
+        const opt = this.options[this.selectedIndex];
+        document.getElementById('update-name').value = opt.dataset.name || '';
+        document.getElementById('update-location').value = opt.dataset.location || '';
+        await loadTrainers(opt.dataset.location, 'update-trainer', opt.dataset.trainer);
+    });
+</script>
+
+{% endblock %}

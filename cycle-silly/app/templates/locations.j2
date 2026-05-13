@@ -1,0 +1,61 @@
+{% extends "main.j2" %}
+{% block title %}Locations{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Locations</h1>
+    <p class="muted">Cities and states where Cycle Silly operates.</p>
+</div>
+
+<section class="card">
+    <h2>All locations</h2>
+    {% if locations %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th class="actions-col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for location in locations %}
+                    <tr>
+                        <td>{{ location.location_id }}</td>
+                        <td>{{ location.city }}</td>
+                        <td>{{ location.state }}</td>
+                        <td>
+                            <form method="POST" action="/delete-location"
+                                  onsubmit="return confirm('Delete {{ location.city }}, {{ location.state }}? This will cascade-delete all trainers, members, classes, and registrations at this location.');">
+                                <input type="hidden" name="location_id" value="{{ location.location_id }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No locations yet. Add one below.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Add a location</h2>
+    <form class="form" method="POST" action="/create-location">
+        <div class="form-row">
+            <label for="create-city">City</label>
+            <input type="text" name="city" id="create-city" required>
+        </div>
+        <div class="form-row">
+            <label for="create-state">State (2-letter)</label>
+            <input type="text" name="state" id="create-state" maxlength="2" minlength="2" required>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Location</button>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

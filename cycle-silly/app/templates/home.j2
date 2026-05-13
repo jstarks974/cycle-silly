@@ -1,0 +1,53 @@
+{% extends "main.j2" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <h1>Cycle Silly</h1>
+    <p class="tagline">A class management system for a fictional US cycling-gym chain.</p>
+</section>
+
+<section class="card">
+    <h2>About this project</h2>
+    <p>
+        Cycle Silly is a fictional gym franchise built around structured group cycling classes.
+        This web application is the back-of-house tool used to manage gym locations, trainers,
+        members, scheduled classes, and class registrations.
+    </p>
+    <p>
+        The app demonstrates a normalized relational schema with a many-to-many relationship
+        (Registrations joining Members to Classes), referential integrity through foreign keys,
+        and all write operations routed through stored procedures for validation and atomicity.
+    </p>
+</section>
+
+<section class="grid grid-3">
+    <a href="/locations" class="entity-card">
+        <h3>Locations</h3>
+        <p>Cities and states where Cycle Silly operates a gym.</p>
+    </a>
+    <a href="/trainers" class="entity-card">
+        <h3>Trainers</h3>
+        <p>Instructors assigned to a specific location.</p>
+    </a>
+    <a href="/members" class="entity-card">
+        <h3>Members</h3>
+        <p>Customers with a home-location membership.</p>
+    </a>
+    <a href="/classes" class="entity-card">
+        <h3>Classes</h3>
+        <p>Scheduled cycling sessions at a location.</p>
+    </a>
+    <a href="/registrations" class="entity-card">
+        <h3>Registrations</h3>
+        <p>Members enrolled in classes (the M:N join).</p>
+    </a>
+    <form action="/reset-database" method="POST" class="entity-card entity-card-action"
+          onsubmit="return confirm('Reset the database to seeded demo data? All changes will be lost.');">
+        <h3>Reset Database</h3>
+        <p>Reload the seeded demo data.</p>
+        <button type="submit" class="btn btn-secondary">Reset</button>
+    </form>
+</section>
+
+{% endblock %}

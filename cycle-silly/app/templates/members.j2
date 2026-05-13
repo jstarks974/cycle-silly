@@ -1,0 +1,145 @@
+{% extends "main.j2" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Members</h1>
+    <p class="muted">Cycle Silly customers with a home-location membership.</p>
+</div>
+
+<section class="card">
+    <h2>All members</h2>
+    {% if members %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Location</th>
+                    <th>Member Since</th>
+                    <th class="actions-col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                    <tr>
+                        <td>{{ member.member_id }}</td>
+                        <td>{{ member.first_name }} {{ member.last_name }}</td>
+                        <td>{{ member.email }}</td>
+                        <td>{{ member.city }}, {{ member.state }}</td>
+                        <td>{{ member.member_since }}</td>
+                        <td>
+                            <form method="POST" action="/delete-member"
+                                  onsubmit="return confirm('Delete {{ member.first_name }} {{ member.last_name }}?');">
+                                <input type="hidden" name="member_id" value="{{ member.member_id }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No members yet. Add one below.</p>
+    {% endif %}
+</section>
+
+<div class="form-grid">
+    <section class="card">
+        <h2>Add a member</h2>
+        <form class="form" method="POST" action="/create-member">
+            <div class="form-row">
+                <label for="create-fname">First name</label>
+                <input type="text" name="first_name" id="create-fname" required>
+            </div>
+            <div class="form-row">
+                <label for="create-lname">Last name</label>
+                <input type="text" name="last_name" id="create-lname" required>
+            </div>
+            <div class="form-row">
+                <label for="create-email">Email</label>
+                <input type="email" name="email" id="create-email" required>
+            </div>
+            <div class="form-row">
+                <label for="create-location">Location</label>
+                <select name="location_id" id="create-location" required>
+                    <option value="" disabled selected>Select a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.location_id }}">{{ location.city }}, {{ location.state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="create-since">Member since</label>
+                <input type="date" name="member_since" id="create-since" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Member</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Update a member</h2>
+        <form class="form" method="POST" action="/update-member">
+            <div class="form-row">
+                <label for="update-member">Member to update</label>
+                <select name="member_id" id="update-member" required>
+                    <option value="" disabled selected>Select a member</option>
+                    {% for member in members %}
+                        <option value="{{ member.member_id }}"
+                                data-fname="{{ member.first_name }}"
+                                data-lname="{{ member.last_name }}"
+                                data-email="{{ member.email }}"
+                                data-location="{{ member.location_id }}"
+                                data-since="{{ member.member_since }}">
+                            {{ member.first_name }} {{ member.last_name }} &middot; {{ member.city }}, {{ member.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-fname">First name</label>
+                <input type="text" name="first_name" id="update-fname" required>
+            </div>
+            <div class="form-row">
+                <label for="update-lname">Last name</label>
+                <input type="text" name="last_name" id="update-lname" required>
+            </div>
+            <div class="form-row">
+                <label for="update-email">Email</label>
+                <input type="email" name="email" id="update-email" required>
+            </div>
+            <div class="form-row">
+                <label for="update-location">Location</label>
+                <select name="location_id" id="update-location" required>
+                    <option value="" disabled selected>Select a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.location_id }}">{{ location.city }}, {{ location.state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-since">Member since</label>
+                <input type="date" name="member_since" id="update-since" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Member</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    document.getElementById('update-member').addEventListener('change', function () {
+        const opt = this.options[this.selectedIndex];
+        document.getElementById('update-fname').value = opt.dataset.fname || '';
+        document.getElementById('update-lname').value = opt.dataset.lname || '';
+        document.getElementById('update-email').value = opt.dataset.email || '';
+        document.getElementById('update-location').value = opt.dataset.location || '';
+        document.getElementById('update-since').value = opt.dataset.since || '';
+    });
+</script>
+
+{% endblock %}

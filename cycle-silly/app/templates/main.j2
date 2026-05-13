@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Cycle Silly{% endblock %} &middot; Cycle Silly</title>
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">
+            <span class="brand-mark">CS</span>
+            <span class="brand-name">Cycle Silly</span>
+        </a>
+        <nav class="site-nav">
+            <a href="/locations">Locations</a>
+            <a href="/trainers">Trainers</a>
+            <a href="/members">Members</a>
+            <a href="/classes">Classes</a>
+            <a href="/registrations">Registrations</a>
+        </nav>
+        <form action="/reset-database" method="POST" class="reset-form"
+              onsubmit="return confirm('Reset the database to seeded demo data? All changes will be lost.');">
+            <button type="submit" class="btn btn-ghost">Reset DB</button>
+        </form>
+    </header>
+
+    <main class="site-main">
+        {# Flash banner from ?success=... or ?error=... query strings #}
+        {% if request.args.get('success') %}
+            <div class="banner banner-success">
+                {{ request.args.get('success').replace('_', ' ').capitalize() }}.
+            </div>
+        {% elif request.args.get('error') %}
+            <div class="banner banner-error">
+                {{ request.args.get('error').replace('_', ' ').capitalize() }}.
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Cycle Silly Demo &middot; A Flask + MySQL database project</p>
+    </footer>
+</body>
+</html>

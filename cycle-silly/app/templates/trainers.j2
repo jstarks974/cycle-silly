@@ -1,0 +1,134 @@
+{% extends "main.j2" %}
+{% block title %}Trainers{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Trainers</h1>
+    <p class="muted">Cycling instructors assigned to a home location.</p>
+</div>
+
+<section class="card">
+    <h2>All trainers</h2>
+    {% if trainers %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Location</th>
+                    <th class="actions-col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trainer in trainers %}
+                    <tr>
+                        <td>{{ trainer.trainer_id }}</td>
+                        <td>{{ trainer.first_name }} {{ trainer.last_name }}</td>
+                        <td>{{ trainer.email }}</td>
+                        <td>{{ trainer.city }}, {{ trainer.state }}</td>
+                        <td>
+                            <form method="POST" action="/delete-trainer"
+                                  onsubmit="return confirm('Delete {{ trainer.first_name }} {{ trainer.last_name }}?');">
+                                <input type="hidden" name="trainer_id" value="{{ trainer.trainer_id }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No trainers yet. Add one below.</p>
+    {% endif %}
+</section>
+
+<div class="form-grid">
+    <section class="card">
+        <h2>Add a trainer</h2>
+        <form class="form" method="POST" action="/create-trainer">
+            <div class="form-row">
+                <label for="create-fname">First name</label>
+                <input type="text" name="first_name" id="create-fname" required>
+            </div>
+            <div class="form-row">
+                <label for="create-lname">Last name</label>
+                <input type="text" name="last_name" id="create-lname" required>
+            </div>
+            <div class="form-row">
+                <label for="create-email">Email</label>
+                <input type="email" name="email" id="create-email" required>
+            </div>
+            <div class="form-row">
+                <label for="create-location">Location</label>
+                <select name="location_id" id="create-location" required>
+                    <option value="" disabled selected>Select a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.location_id }}">{{ location.city }}, {{ location.state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Trainer</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Update a trainer</h2>
+        <form class="form" method="POST" action="/update-trainer" id="update-trainer-form">
+            <div class="form-row">
+                <label for="update-trainer">Trainer to update</label>
+                <select name="trainer_id" id="update-trainer" required>
+                    <option value="" disabled selected>Select a trainer</option>
+                    {% for trainer in trainers %}
+                        <option value="{{ trainer.trainer_id }}"
+                                data-fname="{{ trainer.first_name }}"
+                                data-lname="{{ trainer.last_name }}"
+                                data-email="{{ trainer.email }}"
+                                data-location="{{ trainer.location_id }}">
+                            {{ trainer.first_name }} {{ trainer.last_name }} &middot; {{ trainer.city }}, {{ trainer.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-fname">First name</label>
+                <input type="text" name="first_name" id="update-fname" required>
+            </div>
+            <div class="form-row">
+                <label for="update-lname">Last name</label>
+                <input type="text" name="last_name" id="update-lname" required>
+            </div>
+            <div class="form-row">
+                <label for="update-email">Email</label>
+                <input type="email" name="email" id="update-email" required>
+            </div>
+            <div class="form-row">
+                <label for="update-location">Location</label>
+                <select name="location_id" id="update-location" required>
+                    <option value="" disabled selected>Select a location</option>
+                    {% for location in locations %}
+                        <option value="{{ location.location_id }}">{{ location.city }}, {{ location.state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Trainer</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    // Populate the update form with the selected trainer's current values.
+    document.getElementById('update-trainer').addEventListener('change', function () {
+        const opt = this.options[this.selectedIndex];
+        document.getElementById('update-fname').value = opt.dataset.fname || '';
+        document.getElementById('update-lname').value = opt.dataset.lname || '';
+        document.getElementById('update-email').value = opt.dataset.email || '';
+        document.getElementById('update-location').value = opt.dataset.location || '';
+    });
+</script>
+
+{% endblock %}

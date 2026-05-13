@@ -1,0 +1,167 @@
+{% extends "main.j2" %}
+{% block title %}Registrations{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Registrations</h1>
+    <p class="muted">Members enrolled in classes. A member can only register for classes at their home location.</p>
+</div>
+
+<section class="card">
+    <h2>All registrations</h2>
+    {% if registrations %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Member</th>
+                    <th>Class</th>
+                    <th>Trainer</th>
+                    <th>Location</th>
+                    <th class="actions-col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registrations %}
+                    <tr>
+                        <td>{{ r.registration_id }}</td>
+                        <td>{{ r.member_name }}</td>
+                        <td>{{ r.class_name }}</td>
+                        <td>{{ r.trainer_name }}</td>
+                        <td>{{ r.city }}, {{ r.state }}</td>
+                        <td>
+                            <form method="POST" action="/delete-registration"
+                                  onsubmit="return confirm('Delete this registration?');">
+                                <input type="hidden" name="registration_id" value="{{ r.registration_id }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-state">No registrations yet. Add one below.</p>
+    {% endif %}
+</section>
+
+<div class="form-grid">
+    <section class="card">
+        <h2>Add a registration</h2>
+        <form class="form" method="POST" action="/create-registration">
+            <div class="form-row">
+                <label for="create-class">Class</label>
+                <select name="class_id" id="create-class" required
+                        onchange="loadMembersForClass(this, 'create-member')">
+                    <option value="" disabled selected>Select a class</option>
+                    {% for c in classes %}
+                        <option value="{{ c.class_id }}" data-location="{{ c.location_id }}">
+                            {{ c.class_name }} &middot; {{ c.city }}, {{ c.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="create-member">Member</label>
+                <select name="member_id" id="create-member" required disabled>
+                    <option value="" disabled selected>Select a class first</option>
+                </select>
+                <small class="help">Only members at the same location as the class can register.</small>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Register</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Update a registration</h2>
+        <form class="form" method="POST" action="/update-registration">
+            <div class="form-row">
+                <label for="update-registration">Registration to update</label>
+                <select name="registration_id" id="update-registration" required>
+                    <option value="" disabled selected>Select a registration</option>
+                    {% for r in registrations %}
+                        <option value="{{ r.registration_id }}"
+                                data-class="{{ r.class_id }}"
+                                data-member="{{ r.member_id }}">
+                            {{ r.member_name }} &rarr; {{ r.class_name }} ({{ r.city }}, {{ r.state }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-class">New class</label>
+                <select name="class_id" id="update-class" required
+                        onchange="loadMembersForClass(this, 'update-member')">
+                    <option value="" disabled selected>Select a class</option>
+                    {% for c in classes %}
+                        <option value="{{ c.class_id }}" data-location="{{ c.location_id }}">
+                            {{ c.class_name }} &middot; {{ c.city }}, {{ c.state }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label for="update-member">New member</label>
+                <select name="member_id" id="update-member" required disabled>
+                    <option value="" disabled selected>Select a class first</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Registration</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    // Given a class <select>, read its selected option's location and populate
+    // the matching member dropdown via the API.
+    async function loadMembersForClass(classSelect, memberSelectId, preselectMember) {
+        const memberSelect = document.getElementById(memberSelectId);
+        memberSelect.disabled = true;
+        memberSelect.innerHTML = '<option value="" disabled selected>Loading…</option>';
+
+        const opt = classSelect.options[classSelect.selectedIndex];
+        const locationId = opt ? opt.dataset.location : null;
+        if (!locationId) return;
+
+        const response = await fetch(`/api/members/${locationId}`);
+        const data = await response.json();
+
+        memberSelect.innerHTML = '';
+        if (data.members.length === 0) {
+            memberSelect.innerHTML = '<option value="" disabled selected>No members at this location</option>';
+            return;
+        }
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.disabled = true;
+        placeholder.selected = !preselectMember;
+        placeholder.textContent = 'Select a member';
+        memberSelect.appendChild(placeholder);
+
+        for (const m of data.members) {
+            const el = document.createElement('option');
+            el.value = m.member_id;
+            el.textContent = `${m.first_name} ${m.last_name}`;
+            if (String(m.member_id) === String(preselectMember)) {
+                el.selected = true;
+            }
+            memberSelect.appendChild(el);
+        }
+        memberSelect.disabled = false;
+    }
+
+    // When a registration is picked, prefill the class then load the member dropdown.
+    document.getElementById('update-registration').addEventListener('change', async function () {
+        const opt = this.options[this.selectedIndex];
+        const classSelect = document.getElementById('update-class');
+        classSelect.value = opt.dataset.class || '';
+        await loadMembersForClass(classSelect, 'update-member', opt.dataset.member);
+    });
+</script>
+
+{% endblock %}
